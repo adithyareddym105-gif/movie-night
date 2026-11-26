@@ -87,3 +87,104 @@
 
 5. **Why can't a Client Component import a module containing `server-only`?**
    The `server-only` package prevents server-only code from being included in the Client Component module graph. This protects server-side code and secrets from being exposed to the browser.
+
+## Lab 4, Part 2 — Caching, Streaming and Client-Side Fetching
+
+### Part E — Caching Strategies
+
+1. **What caching strategy is used for `/movies`?**
+
+   The `/movies` page uses Incremental Static Regeneration (ISR) with `revalidate: 10`. Next.js can serve the cached page and regenerate it in the background after the revalidation period.
+
+2. **What caching strategy is used for `/movies/[id]`?**
+
+   The movie detail pages use static generation (SSG). Their paths are generated using `generateStaticParams`, and their movie data uses `force-cache`.
+
+3. **Why did the first build make 8 API calls?**
+
+   After clearing the cache, the build made requests for the movie list and individual movie details. The total was 8 calls: two list requests and six detail requests.
+
+4. **What happened when the build was repeated?**
+
+   Cached data was reused, so the API received fewer requests. The movie list was requested again, but the six detail requests were not repeated.
+
+5. **What happened when `force-dynamic` was temporarily added to `/movies`?**
+
+   The route changed from static/ISR (`○`) to dynamic (`ƒ`). Removing `force-dynamic` and rebuilding restored ISR with a 10-second revalidation period.
+
+### Part F — Streaming and Parallel Data Fetching
+
+1. **What is the purpose of Suspense on the homepage?**
+
+   Suspense allows the homepage shell to appear while the top movies and vote data are still loading. The fallback displays "Counting the votes..." until the data is ready.
+
+2. **What were the measured timings?**
+
+   - Sequential fetching: TTFB approximately 2.73 seconds; total approximately 2.73 seconds.
+   - With Suspense: TTFB approximately 0.24 seconds; total approximately 2.81 seconds.
+   - With Suspense and `Promise.all`: TTFB approximately 0.16 seconds; total approximately 1.67 seconds.
+
+3. **Why did Suspense improve the response?**
+
+   Suspense allowed the initial page shell and fallback to stream before the slower data-dependent component finished rendering. This reduced the time to first byte.
+
+4. **Why did `Promise.all` improve performance?**
+
+   The movies and votes are independent requests. `Promise.all` runs them concurrently instead of waiting for one request to finish before starting the other. This reduced the total response time.
+
+### Part G — Client-Side Fetching
+
+1. **How does `/movies-client` load its data?**
+
+   It is a Client Component. It uses `useEffect` to fetch `/api/movies` directly from the browser and stores the returned movies in React state.
+
+2. **How did I verify that the request came from the browser?**
+
+   I opened `/movies-client` in the browser and checked the API terminal. It showed a GET request to `/api/movies` with the browser's Mozilla user agent.
+
+3. **Why is the API URL visible in the JavaScript bundle?**
+
+   The URL uses the `NEXT_PUBLIC_` environment variable prefix, so Next.js includes it in browser-side JavaScript. This is expected for a public API URL, but secrets must never use this prefix.
+
+4. **What did the static bundle scan show?**
+
+   The URL `http://127.0.0.1:4001/api/movies` was found in the generated client-side JavaScript bundle, confirming that the browser has the API endpoint.
+
+5. **Why does `/movies` behave differently?**
+
+   `/movies` uses server-side data fetching with ISR. Its generated HTML can be served without the browser making a direct request to the Movie API.
+
+### Part H — API Outage Testing
+
+1. **What happened when the API was stopped?**
+
+   I tested all four routes while the API was offline:
+
+   | Route | Result |
+   |---|---|
+   | `/movies` | Previously generated movie list remained available |
+   | `/movies/2` | Previously generated movie details remained available |
+   | `/` | Homepage shell and Suspense fallback appeared, followed by an error |
+   | `/movies-client` | Loading message appeared, followed by the API error message |
+
+2. **Why did `/movies` and `/movies/2` still work?**
+
+   Their content had already been generated and cached. They did not need to fetch the API again for those requests.
+
+3. **What happened when I ran `npm run build` with the API stopped?**
+
+   The build failed while prerendering `/movies`. The error was `ECONNREFUSED 127.0.0.1:4001`, because the build needed to fetch movie data from the API.
+
+4. **What happened after restarting the API?**
+
+   I ran `npm run build` again. It completed successfully and generated all 13 static pages.
+
+### Final Route Rendering Summary
+
+| Route | Rendering strategy |
+|---|---|
+| `/` | Dynamic server rendering with Suspense streaming |
+| `/movies` | ISR with 10-second revalidation |
+| `/movies/[id]` | Static Site Generation (SSG) |
+| `/movies-client` | Static page shell with client-side data fetching |
+| `/about` | Static rendering |
