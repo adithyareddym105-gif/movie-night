@@ -1,5 +1,8 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { TopMovies } from "@/components/top-movies";
+
+// SSR: render on every request.
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   return (

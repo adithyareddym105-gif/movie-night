@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { MovieList } from "@/components/movie-list";
 import { getMovies } from "@/lib/movies";
 
@@ -7,9 +7,11 @@ export const metadata: Metadata = {
   description: "The movies you can vote for",
 };
 
+// ISR: regenerate at most every 10 seconds.
+export const revalidate = 10;
+
 export default async function MoviesPage() {
-  // ISR: regenerate the page in the background at most every 10 seconds
-const movies = await getMovies({ next: { revalidate: 10 } });
+  const movies = await getMovies();
   console.log(`[movies] rendered ${movies.length} movies`);
 
   return (
@@ -22,5 +24,3 @@ const movies = await getMovies({ next: { revalidate: 10 } });
     </main>
   );
 }
-
-

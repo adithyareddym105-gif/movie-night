@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { getMovies, getVotes } from "@/lib/movies";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -6,10 +6,11 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Paris",
 });
 
+// Async Server Component: reads data directly on the server.
 export async function TopMovies() {
   const [movies, { votes, countedAt }] = await Promise.all([
-    getMovies({ cache: "no-store" }),
-    getVotes({ cache: "no-store" }),
+    getMovies(),
+    getVotes(),
   ]);
 
   const top = [...votes].sort((a, b) => b.count - a.count).slice(0, 3);
