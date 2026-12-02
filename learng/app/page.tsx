@@ -1,11 +1,10 @@
 ﻿import Link from "next/link";
-import { languages, getWordsByLanguage } from "@/lib/data";
+import { languages, getAllWords } from "@/lib/data";
 
-export default function Home() {
-  const totalWords = languages.reduce(
-    (total, language) => total + getWordsByLanguage(language.id).length,
-    0
-  );
+export default async function Home() {
+  const allWords = await getAllWords();
+
+  const totalWords = allWords.length;
 
   return (
     <div className="space-y-10">
@@ -59,7 +58,9 @@ export default function Home() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {languages.map((language) => {
-            const count = getWordsByLanguage(language.id).length;
+            const count = allWords.filter(
+              (word) => word.languageId === language.id
+            ).length;
 
             return (
               <Link

@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Learng – Language Learning App
+
+A language-learning application built with Next.js, React, and TypeScript. Users can explore languages, view vocabulary, and add words with translations and example sentences.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+    npm install
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Start the development server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+    npm run dev
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000.
 
-## Learn More
+Build the project:
 
-To learn more about Next.js, take a look at the following resources:
+    npm run build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Data Layer
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Application data is stored in JSON files inside `data/`. The server-only data layer in `lib/data.ts` reads and writes vocabulary data. Server Components use the data layer directly instead of calling their own API.
 
-## Deploy on Vercel
+## API Documentation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All errors use this JSON structure:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    {
+      "error": {
+        "code": "ERROR_CODE",
+        "message": "A helpful error message."
+      }
+    }
+
+### Available Routes
+
+| Method | URL | Body | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/languages/[slug]/words` | None | 200 | 404, 500 |
+| POST | `/api/languages/[slug]/words` | JSON word object | 201 | 400, 404, 422, 500 |
+
+`[slug]` represents a language such as `french`, `spanish`, or `japanese`.
+
+### GET – Retrieve vocabulary
+
+Returns all words belonging to the selected language.
+
+Example:
+
+    curl.exe -i http://localhost:3000/api/languages/french/words
+
+### POST – Create a vocabulary word
+
+Request body:
+
+    {
+      "term": "Bonjour",
+      "translation": "Hello",
+      "exampleSentence": "Bonjour !"
+    }
+
+Example:
+
+    curl.exe -i -X POST http://localhost:3000/api/languages/french/words -H "Content-Type: application/json" -d "{\"term\":\"Bonjour\",\"translation\":\"Hello\",\"exampleSentence\":\"Bonjour !\"}"
+
+### HTTP Status Codes
+
+| Status | Meaning |
+|---|---|
+| 200 | Vocabulary retrieved |
+| 201 | Word created |
+| 400 | Invalid JSON |
+| 404 | Language not found |
+| 422 | Validation failed |
+| 500 | Internal server error |
+
+## Client Components
+
+- `components/vocabulary-list.tsx`: Calls the GET route and handles loading, errors, and empty states.
+- `components/new-word-form.tsx`: Calls the POST route, handles errors, and refreshes the collection after saving.
+
+## Technologies
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- JSON file-based storage

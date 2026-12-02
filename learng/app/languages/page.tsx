@@ -1,13 +1,15 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { languages, getWordsByLanguage } from "@/lib/data";
+import { languages, getAllWords } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "My Languages",
   description: "Browse your language collections and vocabulary progress.",
 };
 
-export default function LanguagesPage() {
+export default async function LanguagesPage() {
+  const allWords = await getAllWords();
+
   return (
     <div className="space-y-8">
       <section>
@@ -24,7 +26,9 @@ export default function LanguagesPage() {
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {languages.map((language) => {
-          const count = getWordsByLanguage(language.id).length;
+          const count = allWords.filter(
+            (word) => word.languageId === language.id
+          ).length;
 
           return (
             <article
