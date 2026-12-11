@@ -196,3 +196,11 @@
 2. **Why use revalidatePath?** Movie detail pages are statically generated. After creating, updating, or deleting a review, `revalidatePath` invalidates the affected page so the next request can show updated data. `router.refresh()` refreshes the current client view but does not replace server-side cache invalidation.
 
 3. **What changes when Prisma is introduced?** The data access layer in `lib/movies.ts` changes from reading and writing JSON files to querying the database. The API routes and UI should continue using the same data-layer functions, so most route and component code does not need to change.
+
+## Lab 6 – PostgreSQL and Prisma
+
+### Atomic vote increments
+The vote operation uses Prisma's atomic increment instead of reading the current count, adding one, and writing it back. This prevents race conditions and lost updates when multiple requests arrive simultaneously.
+
+### Fresh clone setup
+To set up the project after cloning, start PostgreSQL with `docker compose up -d`, copy `.env.example` to `.env`, install dependencies with `npm ci`, apply migrations with `npx prisma migrate deploy`, seed the database with `npm run reset-data`, and start the application with `npm run build` followed by `npm start`.
