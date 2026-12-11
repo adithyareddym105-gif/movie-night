@@ -1,6 +1,6 @@
-ï»¿# Notes
+# Notes
 
-## Lab 1 â€” Understanding the Next.js Project
+## Lab 1 — Understanding the Next.js Project
 
 1. **Where are `<html>` and `<body>` defined?**
    They are both in `app/layout.tsx`. This is the main layout that wraps all the pages in the application.
@@ -32,7 +32,7 @@
 10. **What is `AGENTS.md`?**
     It contains instructions for AI coding tools working on the project. It helps them follow the correct conventions, but the application itself does not depend on this file to run.
 
-## Lab 2 â€” Server and Client Rendering
+## Lab 2 — Server and Client Rendering
 
 1. **Are the movie titles visible in the page source?**
    On `/movies`, yes. The movie data is loaded on the server, so the titles are already included in the HTML. On `/movies-client`, the initial page source only shows the loading message because the data is fetched later in the browser using `useEffect`.
@@ -49,7 +49,7 @@
 5. **Which version would you choose for a public movie catalogue that changes once a week?**
    I would choose the static server-rendered version. It loads quickly and doesn't need to fetch the same data on every visit. We can simply rebuild and redeploy the application whenever the movie list changes.
 
-## Lab 3 â€” Navigation, Static Generation and Layouts
+## Lab 3 — Navigation, Static Generation and Layouts
 
 1. **NavLink uses `usePathname`, which is a Client Component feature. Why is `aria-current="true"` already visible in the page source?**
 
@@ -71,7 +71,7 @@
 
    In development, Next.js can show the loading UI while the page waits for its data. In production, `/movies/2` is statically generated during the build, so its HTML is already available and the loading UI is not needed. The `/movies` route uses `force-dynamic`, so it is rendered on demand and can still show the loading UI while its data loads.
 
-## Lab 4, Part 1 â€” API Integration and Client Components
+## Lab 4, Part 1 — API Integration and Client Components
 
 1. **Why did the build fail when the API was stopped?**
    The Next.js application fetches movie data from the external API during the build. When the API was stopped, the connection was refused (`ECONNREFUSED 127.0.0.1:4001`). Starting the API again allowed the build to succeed.
@@ -88,9 +88,9 @@
 5. **Why can't a Client Component import a module containing `server-only`?**
    The `server-only` package prevents server-only code from being included in the Client Component module graph. This protects server-side code and secrets from being exposed to the browser.
 
-## Lab 4, Part 2 â€” Caching, Streaming and Client-Side Fetching
+## Lab 4, Part 2 — Caching, Streaming and Client-Side Fetching
 
-### Part E â€” Caching Strategies
+### Part E — Caching Strategies
 
 1. **What caching strategy is used for `/movies`?**
 
@@ -110,9 +110,9 @@
 
 5. **What happened when `force-dynamic` was temporarily added to `/movies`?**
 
-   The route changed from static/ISR (`â—‹`) to dynamic (`Æ’`). Removing `force-dynamic` and rebuilding restored ISR with a 10-second revalidation period.
+   The route changed from static/ISR (`?`) to dynamic (`ƒ`). Removing `force-dynamic` and rebuilding restored ISR with a 10-second revalidation period.
 
-### Part F â€” Streaming and Parallel Data Fetching
+### Part F — Streaming and Parallel Data Fetching
 
 1. **What is the purpose of Suspense on the homepage?**
 
@@ -132,7 +132,7 @@
 
    The movies and votes are independent requests. `Promise.all` runs them concurrently instead of waiting for one request to finish before starting the other. This reduced the total response time.
 
-### Part G â€” Client-Side Fetching
+### Part G — Client-Side Fetching
 
 1. **How does `/movies-client` load its data?**
 
@@ -154,7 +154,7 @@
 
    `/movies` uses server-side data fetching with ISR. Its generated HTML can be served without the browser making a direct request to the Movie API.
 
-### Part H â€” API Outage Testing
+### Part H — API Outage Testing
 
 1. **What happened when the API was stopped?**
 
@@ -197,10 +197,11 @@
 
 3. **What changes when Prisma is introduced?** The data access layer in `lib/movies.ts` changes from reading and writing JSON files to querying the database. The API routes and UI should continue using the same data-layer functions, so most route and component code does not need to change.
 
-## Lab 6 â€“ PostgreSQL and Prisma
+## Lab 6 – PostgreSQL and Prisma
 
 ### Atomic vote increments
 The vote operation uses Prisma's atomic increment instead of reading the current count, adding one, and writing it back. This prevents race conditions and lost updates when multiple requests arrive simultaneously.
 
 ### Fresh clone setup
-To set up the project after cloning, start PostgreSQL with `docker compose up -d`, copy `.env.example` to `.env`, install dependencies with `npm ci`, apply migrations with `npx prisma migrate deploy`, seed the database with `npm run reset-data`, and start the application with `npm run build` followed by `npm start`.
+To set up the project after cloning, start PostgreSQL with `docker compose up -d`, copy `.env.example` to `.env`, install dependencies with `npm ci`, apply migrations with `npx prisma migrate deploy`, seed the database with `npm run reset-data`, and start the application with `npm run build` followed by `npm start`. The local `.env` file must contain the PostgreSQL connection string and must never be committed.
+
