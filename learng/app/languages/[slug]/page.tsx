@@ -1,14 +1,16 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { languages, getLanguage } from "@/lib/data";
+import { getLanguages, getLanguage } from "@/lib/data";
 import VocabularyList from "@/components/vocabulary-list";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const languages = await getLanguages();
+
   return languages.map((language) => ({
     slug: language.slug,
   }));
@@ -16,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const language = getLanguage(slug);
+  const language = await getLanguage(slug);
 
   if (!language) {
     return { title: "Language not found" };
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LanguagePage({ params }: Props) {
   const { slug } = await params;
-  const language = getLanguage(slug);
+  const language = await getLanguage(slug);
 
   if (!language) {
     notFound();

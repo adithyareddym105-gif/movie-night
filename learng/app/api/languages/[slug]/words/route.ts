@@ -1,6 +1,18 @@
-﻿import { revalidatePath } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { apiError, readJson, serverError } from "@/lib/api";
 import { createWord, getLanguage, getWordsByLanguage } from "@/lib/data";
+
+function getPrismaCode(error: unknown): string | undefined {
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    typeof error.code === "string"
+  ) {
+    return error.code;
+  }
+
+  return undefined;
+}
 
 export async function GET(
   _request: Request,
@@ -8,7 +20,7 @@ export async function GET(
 ) {
   try {
     const { slug } = await context.params;
-    const language = getLanguage(slug);
+    const language = await getLanguage(slug);
 
     if (!language) {
       return apiError(404, "LANGUAGE_NOT_FOUND", "Language not found.");
@@ -28,7 +40,7 @@ export async function POST(
 ) {
   try {
     const { slug } = await context.params;
-    const language = getLanguage(slug);
+    const language = await getLanguage(slug);
 
     if (!language) {
       return apiError(404, "LANGUAGE_NOT_FOUND", "Language not found.");
@@ -49,45 +61,51 @@ export async function POST(
     }
 
     const body = result.data as Record<string, unknown>;
+    const errors: Record<string, string> = {};
 
-    if (
-      typeof body.term !== "string" ||
-      typeof body.translation !== "string" ||
-      (body.exampleSentence !== undefined &&
-        typeof body.exampleSentence !== "string")
-    ) {
-      return apiError(
-        422,
-        "VALIDATION_ERROR",
-        "Term, translation, and an optional example sentence must be text."
-      );
+    if (typeof body.term !== "string" || body.term.trim().length === 0) {
+      errors.term = "Term is required.";
+    } else if (body.term.trim().length > 100) {
+      errors.term = "Term must be 100 characters or fewer.";
     }
 
-    const term = body.term.trim();
-    const translation = body.translation.trim();
-    const exampleSentence =
-      typeof body.exampleSentence === "string"
-        ? body.exampleSentence.trim()
-        : "";
-
     if (
-      term.length === 0 ||
-      translation.length === 0 ||
-      term.length > 100 ||
-      translation.length > 200 ||
-      exampleSentence.length > 500
+      typeof body.translation !== "string" ||
+      body.translation.trim().length === 0
     ) {
-      return apiError(
-        422,
-        "VALIDATION_ERROR",
-        "Term and translation are required. Please check the field lengths."
+      errors.translation = "Translation is required.";
+    } else if (body.translation.trim().length > 200) {
+      errors.translation = "Translation must be 200 characters or fewer.";
+    }
+
+    if (body.exampleSentence !== undefined) {
+      if (typeof body.exampleSentence !== "string") {
+        errors.exampleSentence = "Example sentence must be text.";
+      } else if (body.exampleSentence.trim().length > 500) {
+        errors.exampleSentence = "Example sentence must be 500 characters or fewer.";
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return Response.json(
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Please correct the highlighted fields.",
+            fields: errors,
+          },
+        },
+        { status: 422 }
       );
     }
 
     const word = await createWord({
-      term,
-      translation,
-      exampleSentence,
+      term: (body.term as string).trim(),
+      translation: (body.translation as string).trim(),
+      exampleSentence:
+        typeof body.exampleSentence === "string"
+          ? body.exampleSentence.trim()
+          : "",
       languageId: language.id,
     });
 
@@ -96,7 +114,17 @@ export async function POST(
     revalidatePath("/languages");
 
     return Response.json({ data: word }, { status: 201 });
-  } catch {
+  } catch (error) {
+    const code = getPrismaCode(error);
+
+    if (code === "P2002") {
+      return apiError(409, "WORD_ALREADY_EXISTS", "This word already exists in this language.");
+    }
+
+    if (code === "P2003") {
+      return apiError(404, "LANGUAGE_NOT_FOUND", "The language no longer exists.");
+    }
+
     return serverError();
   }
 }

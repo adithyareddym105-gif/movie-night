@@ -1,0 +1,15 @@
+﻿services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: learng
+      POSTGRES_PASSWORD: learng_dev_password
+      POSTGRES_DB: learng
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - learng_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  learng_postgres_data:

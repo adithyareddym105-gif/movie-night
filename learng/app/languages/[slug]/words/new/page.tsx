@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLanguage } from "@/lib/data";
@@ -10,7 +10,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const language = getLanguage(slug);
+  const language = await getLanguage(slug);
 
   return {
     title: language ? `Add a ${language.name} word` : "Language not found",
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewWordPage({ params }: Props) {
   const { slug } = await params;
-  const language = getLanguage(slug);
+  const language = await getLanguage(slug);
 
   if (!language) {
     notFound();

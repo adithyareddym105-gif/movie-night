@@ -1,6 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { languages, getAllWords } from "@/lib/data";
+import { getAllWords, getLanguages } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "My Languages",
@@ -8,7 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default async function LanguagesPage() {
-  const allWords = await getAllWords();
+  const [languages, allWords] = await Promise.all([
+    getLanguages(),
+    getAllWords(),
+  ]);
 
   return (
     <div className="space-y-8">

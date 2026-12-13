@@ -1,8 +1,11 @@
-﻿import Link from "next/link";
-import { languages, getAllWords } from "@/lib/data";
+import Link from "next/link";
+import { getAllWords, getLanguages } from "@/lib/data";
 
 export default async function Home() {
-  const allWords = await getAllWords();
+  const [languages, allWords] = await Promise.all([
+    getLanguages(),
+    getAllWords(),
+  ]);
 
   const totalWords = allWords.length;
 

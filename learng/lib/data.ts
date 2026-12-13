@@ -1,11 +1,9 @@
-﻿import "server-only";
+import "server-only";
 
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import languagesData from "@/data/languages.json";
+import { prisma } from "@/lib/prisma";
 
 export type Language = {
-  id: string;
+  id: number;
   name: string;
   slug: string;
   description: string;
@@ -13,59 +11,109 @@ export type Language = {
 };
 
 export type Word = {
-  id: string;
+  id: number;
   term: string;
   translation: string;
   exampleSentence: string;
-  createdAt: string;
-  languageId: string;
+  createdAt: Date;
+  languageId: number;
 };
 
-export const languages = languagesData as Language[];
+export async function getLanguages(): Promise<Language[]> {
+  return prisma.language.findMany({
+    orderBy: { id: "asc" },
+  });
+}
 
-const wordsFilePath = path.join(process.cwd(), "data", "words.json");
-
-export function getLanguage(slug: string) {
-  return languages.find((language) => language.slug === slug);
+export async function getLanguage(
+  slug: string
+): Promise<Language | null> {
+  return prisma.language.findUnique({
+    where: { slug },
+  });
 }
 
 export async function getAllWords(): Promise<Word[]> {
-  const content = await readFile(wordsFilePath, "utf8");
-  return JSON.parse(content) as Word[];
+  return prisma.word.findMany({
+    orderBy: { createdAt: "desc" },
+  });
 }
 
-export async function getWordsByLanguage(languageId: string): Promise<Word[]> {
-  const allWords = await getAllWords();
-  return allWords.filter((word) => word.languageId === languageId);
+export async function getWordsByLanguage(
+  languageId: number
+): Promise<Word[]> {
+  return prisma.word.findMany({
+    where: { languageId },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getWordById(
+  id: number,
+  languageId: number
+): Promise<Word | null> {
+  return prisma.word.findFirst({
+    where: { id, languageId },
+  });
 }
 
 export async function createWord(input: {
   term: string;
   translation: string;
   exampleSentence: string;
-  languageId: string;
+  languageId: number;
 }): Promise<Word> {
-  const allWords = await getAllWords();
+  return prisma.word.create({
+    data: input,
+  });
+}
 
-  const highestId = allWords.reduce((highest, word) => {
-    const numericId = Number(word.id);
-    return Number.isInteger(numericId) ? Math.max(highest, numericId) : highest;
-  }, 0);
+export async function updateWord(
+  id: number,
+  languageId: number,
+  input: {
+    term: string;
+    translation: string;
+    exampleSentence: string;
+  }
+): Promise<Word | null> {
+  try {
+    return await prisma.word.update({
+      where: { id, languageId },
+      data: input,
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "P2025"
+    ) {
+      return null;
+    }
 
-  const newWord: Word = {
-    id: String(highestId + 1),
-    term: input.term,
-    translation: input.translation,
-    exampleSentence: input.exampleSentence,
-    createdAt: new Date().toISOString().slice(0, 10),
-    languageId: input.languageId,
-  };
+    throw error;
+  }
+}
 
-  await writeFile(
-    wordsFilePath,
-    `${JSON.stringify([...allWords, newWord], null, 2)}\n`,
-    "utf8"
-  );
+export async function deleteWord(
+  id: number,
+  languageId: number
+): Promise<boolean> {
+  try {
+    await prisma.word.delete({
+      where: { id, languageId },
+    });
 
-  return newWord;
+    return true;
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "P2025"
+    ) {
+      return false;
+    }
+
+    throw error;
+  }
 }

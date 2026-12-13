@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Language {
+  id          Int     @id @default(autoincrement())
+  name        String
+  slug        String  @unique
+  description String
+  level       String
+  words       Word[]
+}
+
+model Word {
+  id              Int      @id @default(autoincrement())
+  term            String
+  translation     String
+  exampleSentence String
+  createdAt       DateTime @default(now())
+  languageId      Int
+  language        Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@unique([languageId, term])
+  @@index([languageId])
+}

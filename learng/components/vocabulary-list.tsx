@@ -1,14 +1,14 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
 type Word = {
-  id: string;
+  id: number;
   term: string;
   translation: string;
   exampleSentence: string;
   createdAt: string;
-  languageId: string;
+  languageId: number;
 };
 
 type Props = {
@@ -107,7 +107,7 @@ export default function VocabularyList({ slug }: Props) {
               </p>
             </div>
             <time dateTime={word.createdAt} className="text-xs text-slate-400">
-              Added {word.createdAt}
+              Added {new Date(word.createdAt).toLocaleDateString()}
             </time>
           </div>
 
